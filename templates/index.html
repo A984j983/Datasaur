@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Triage Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding: 20px;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        button {
+            padding: 8px 16px;
+            background-color: #2d89ef;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background-color: #1b5fa7;
+        }
+
+        input[type="file"] {
+            padding: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #2d89ef;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        .priority-high {
+            background-color: #ff4d4f;
+            color: white;
+            font-weight: bold;
+        }
+
+        .priority-medium {
+            background-color: #ffa940;
+            color: white;
+            font-weight: bold;
+        }
+
+        .priority-low {
+            background-color: #52c41a;
+            color: white;
+            font-weight: bold;
+        }
+
+        .negative {
+            color: #d00000;
+            font-weight: bold;
+        }
+
+        .positive {
+            color: #2b8a3e;
+            font-weight: bold;
+        }
+
+        .neutral {
+            color: #555;
+        }
+
+        .description {
+            max-width: 450px;
+            word-wrap: break-word;
+        }
+
+        .summary {
+            max-width: 350px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<h2>AI Triage Dashboard</h2>
+
+<div class="controls">
+
+    <!-- CSV Upload -->
+    <form action="/upload_csv" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".csv" required>
+        <button type="submit">Загрузить CSV</button>
+    </form>
+
+    <!-- Batch Processing -->
+    <form action="/process" method="post">
+        <button type="submit">Обработать batch</button>
+    </form>
+
+</div>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Description</th>
+        <th>Type</th>
+        <th>Sentiment</th>
+        <th>Priority</th>
+        <th>Language</th>
+        <th>Summary</th>
+    </tr>
+
+    {% for t in tickets %}
+    <tr>
+        <td>{{ t[0] }}</td>
+
+        <td class="description">
+            {{ t[1] }}
+        </td>
+
+        <td>{{ t[2] }}</td>
+
+        <td class="
+            {% if t[3] == 'Negative' %}negative
+            {% elif t[3] == 'Positive' %}positive
+            {% else %}neutral
+            {% endif %}
+        ">
+            {{ t[3] }}
+        </td>
+
+        <td class="
+            {% if t[4] and t[4] >= 8 %}priority-high
+            {% elif t[4] and t[4] >= 4 %}priority-medium
+            {% elif t[4] %}
+                priority-low
+            {% endif %}
+        ">
+            {{ t[4] }}
+        </td>
+
+        <td>{{ t[5] }}</td>
+
+        <td class="summary">
+            {{ t[6] }}
+        </td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+</body>
+</html>
